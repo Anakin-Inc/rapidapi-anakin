@@ -1,0 +1,560 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Anakin",
+    "description": "Anakin turns any website into clean markdown or AI-extracted structured JSON — web scraping, AI-powered search, and multi-stage agentic research over hundreds of popular sites. Get a free API key at https://anakin.io/dashboard (300 credits, no card required).",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Anakin",
+      "url": "https://anakin.io",
+      "email": "support@anakin.io"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.anakin.io/v1"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "paths": {
+    "/url-scraper": {
+      "post": {
+        "summary": "Extract Website Data",
+        "description": "Submit a URL to scrape. Returns a job ID — poll GET /url-scraper/{jobId} (with a delay in between) to fetch the completed markdown/JSON.",
+        "operationId": "scrapeUrl",
+        "tags": [
+          "Scrape"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScrapeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Job accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScrapeSubmitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request — missing or malformed body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/url-scraper/{jobId}": {
+      "get": {
+        "summary": "Get Scrape Result",
+        "description": "Fetch the status and results of a scrape job started by Extract Website Data.",
+        "operationId": "getScrapeResult",
+        "tags": [
+          "Scrape"
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "description": "The jobId returned by Extract Website Data.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current job status and, once completed, the extracted content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScrapeResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown jobId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/search": {
+      "post": {
+        "summary": "Perform AI Search",
+        "description": "AI-powered web search with citations. Synchronous — returns immediately, no polling needed. Costs 3 credits per call.",
+        "operationId": "search",
+        "tags": [
+          "Search"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request — missing or malformed body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agentic-search": {
+      "post": {
+        "summary": "Start Agentic Search",
+        "description": "Start a multi-stage AI research pipeline: search, scrape citations, extract structured data. Returns a job ID — poll GET /agentic-search/{jobId} (with a delay in between, this can take minutes) to fetch the report. Costs 10 credits.",
+        "operationId": "agenticSearch",
+        "tags": [
+          "Agentic Search"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgenticSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Job accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgenticSearchSubmitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request — missing or malformed body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agentic-search/{jobId}": {
+      "get": {
+        "summary": "Get Agentic Search Result",
+        "description": "Fetch the status and results of an agentic search job started by Start Agentic Search.",
+        "operationId": "getAgenticSearchResult",
+        "tags": [
+          "Agentic Search"
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "description": "The job_id returned by Start Agentic Search.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current job status and, once completed, the research report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgenticSearchResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown jobId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Anakin API key. Get a free one at https://anakin.io/dashboard (300 credits, no card required)."
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Human-readable error message."
+          }
+        }
+      },
+      "ScrapeRequest": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The full URL of the website to extract data from.",
+            "example": "https://example.com"
+          },
+          "country": {
+            "type": "string",
+            "description": "Proxy country code, e.g. us, gb, de.",
+            "default": "us"
+          },
+          "useBrowser": {
+            "type": "boolean",
+            "description": "Use a headless browser — best for JS-heavy sites.",
+            "default": false
+          },
+          "generateJson": {
+            "type": "boolean",
+            "description": "AI-extract structured JSON from the page content.",
+            "default": false
+          },
+          "forceFresh": {
+            "type": "boolean",
+            "description": "Bypass the cache and force a fresh extraction.",
+            "default": false
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "Reuse an existing authenticated browser session (see Browser Sessions) instead of an anonymous request."
+          },
+          "sessionName": {
+            "type": "string",
+            "description": "Human-readable name of a saved browser session — alternative to sessionId."
+          }
+        }
+      },
+      "ScrapeSubmitResponse": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "description": "The job ID — pass to Get Scrape Result to poll for completion."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "processing"
+            ]
+          }
+        }
+      },
+      "ScrapeResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Job ID."
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL that was scraped."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "processing",
+              "completed",
+              "failed"
+            ]
+          },
+          "cached": {
+            "type": "boolean",
+            "description": "Whether this result was served from cache."
+          },
+          "durationMs": {
+            "type": "integer",
+            "description": "Extraction duration in milliseconds."
+          },
+          "markdown": {
+            "type": "string",
+            "description": "Page content as clean markdown (populated when the default markdown format is used)."
+          },
+          "generatedJson": {
+            "type": "object",
+            "description": "AI-extracted structured JSON — populated only when generateJson was true.",
+            "additionalProperties": true
+          },
+          "error": {
+            "type": "string",
+            "description": "Populated only when status is failed."
+          }
+        }
+      },
+      "SearchRequest": {
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "The search query or question.",
+            "example": "latest developments in solid-state batteries"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return (default 5, max 20).",
+            "default": 5
+          }
+        }
+      },
+      "SearchResultItem": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "snippet": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "last_updated": {
+            "type": "string"
+          }
+        }
+      },
+      "SearchResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Search ID."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResultItem"
+            }
+          }
+        }
+      },
+      "AgenticSearchRequest": {
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "The research question or topic (max 8KB).",
+            "example": "Compare pricing and rate limits across the top 3 web-scraping APIs"
+          },
+          "useBrowser": {
+            "type": "boolean",
+            "description": "Use a headless browser for citation scraping — matches the API default.",
+            "default": true
+          },
+          "schema": {
+            "type": "object",
+            "description": "Optional JSON Schema describing the structured_data shape you want back.",
+            "additionalProperties": true
+          }
+        }
+      },
+      "AgenticSearchSubmitResponse": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "description": "The job ID — pass to Get Agentic Search Result to poll for completion."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "processing"
+            ]
+          }
+        }
+      },
+      "AgenticSearchResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Job ID."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "processing",
+              "completed",
+              "failed"
+            ]
+          },
+          "generatedJson": {
+            "type": "object",
+            "properties": {
+              "summary": {
+                "type": "string",
+                "description": "AI-written summary of the research findings."
+              },
+              "structured_data": {
+                "type": "object",
+                "description": "Structured data matching the request's optional schema.",
+                "additionalProperties": true
+              },
+              "data_schema": {
+                "type": "object",
+                "description": "Echo of the schema used to extract structured_data.",
+                "additionalProperties": true
+              }
+            }
+          },
+          "durationMs": {
+            "type": "integer",
+            "description": "Total research duration in milliseconds."
+          },
+          "error": {
+            "type": "string",
+            "description": "Populated only when status is failed."
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Scrape",
+      "description": "Single-page web extraction — markdown or AI-structured JSON."
+    },
+    {
+      "name": "Search",
+      "description": "Synchronous AI-powered web search with citations."
+    },
+    {
+      "name": "Agentic Search",
+      "description": "Multi-stage AI research: search, scrape citations, extract structured data."
+    }
+  ]
+}
